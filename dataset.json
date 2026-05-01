@@ -1,0 +1,22 @@
+[
+  {"query": "document ingestion pipeline", "relevant_ids": [1]},
+  {"query": "markdown parser and metadata extraction", "relevant_ids": [2]},
+  {"query": "semantic search with embeddings", "relevant_ids": [1, 2]},
+  {"query": "front matter title parsing", "relevant_ids": [2]},
+  {"query": "text document chunking", "relevant_ids": [1]},
+  {"query": "preserve metadata category url", "relevant_ids": [2]},
+  {"query": "fastapi semantic search api", "relevant_ids": [1, 2]},
+  {"query": "pdf text extraction support", "relevant_ids": [1, 2]},
+  {"query": "vector embedding storage", "relevant_ids": [1]},
+  {"query": "retrieve document chunks by similarity", "relevant_ids": [1, 2]},
+  {"query": "sample markdown document", "relevant_ids": [2]},
+  {"query": "example plain text document", "relevant_ids": [1]},
+  {"query": "document title field", "relevant_ids": [2]},
+  {"query": "enterprise search over documents", "relevant_ids": [1, 2]},
+  {"query": "semantic chunk text retrieval", "relevant_ids": [1, 2]},
+  {"query": "store embeddings in postgres", "relevant_ids": [1]},
+  {"query": "file metadata extraction", "relevant_ids": [2]},
+  {"query": "search service metrics endpoint", "relevant_ids": [1, 2]},
+  {"query": "natural language query matching", "relevant_ids": [1, 2]},
+  {"query": "document category filter search", "relevant_ids": [2]}
+]

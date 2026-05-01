@@ -1,0 +1,5 @@
+This is a sample document for DocSeek.
+
+It demonstrates the text ingestion pipeline for plain text files.
+
+The ingestion logic will chunk content into semantic pieces, embed them, and store them in PostgreSQL.

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+.venv/
+venv/
+__pypackages__/
+*.sqlite3
+*.db
+.DS_Store
+docker-compose.override.yml

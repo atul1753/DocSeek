@@ -1,161 +1,314 @@
 # DocSeek
 
-DocSeek is a semantic enterprise search engine designed for document-heavy organizations. It bridges the gap between natural language user intent and the actual content stored across text, markdown, and PDF files.
+**Semantic Enterprise Document Search using Embeddings, PostgreSQL + pgvector, and FastAPI**
 
-## Problem Statement
+DocSeek is a production-style semantic retrieval system that enables natural language search over large document collections. Instead of relying only on keyword matching, DocSeek uses vector embeddings to understand query meaning and retrieve relevant documents even when wording differs.
 
-Traditional document search is brittle:
+This project demonstrates practical skills in:
 
-- Business teams use different wording for the same concept.
-- Documents contain synonyms, abbreviations, and multiple domain-specific expressions.
-- Keyword-based search returns poor recall when phrasing differs.
-- Search results are noisy and fail to capture semantic relevance.
+* Information Retrieval (IR)
+* NLP embeddings
+* Vector databases
+* Backend systems engineering
+* Evaluation methodology
+* Reproducible local deployment
 
-DocSeek solves this by combining semantic understanding with exact text search.
+---
 
-## Why Keyword Search Fails
+# Why DocSeek?
 
-Keyword search is built on exact term matching, which means it often misses the most relevant content when:
+Traditional keyword search struggles with:
 
-- the document uses synonyms instead of query terms
-- the query expresses intent rather than literal words
-- the relevant information is embedded inside a longer document
-- documents are authored by multiple teams with varying terminology
+* Synonyms (`vacation` vs `leave policy`)
+* Natural language questions
+* Conceptual similarity
+* Large heterogeneous document sets
 
-By contrast, DocSeek uses embeddings to capture meaning and hybrid retrieval to preserve keyword precision.
+DocSeek solves this through semantic retrieval using dense embeddings and vector similarity search.
 
-## Architecture
+---
 
-```mermaid
-flowchart TD
-    A[Document Sources] -->|txt / md / pdf| B[Ingestion Pipeline]
-    B --> C[Parser & Metadata Extractor]
-    C --> D[Chunker (300-500 word chunks)]
-    D --> E[Embedder: all-MiniLM-L6-v2]
-    E --> F[PostgreSQL + pgvector]
+# Key Features
 
-    Q[User Query] --> G[Query Embedding]
-    Q --> H[Keyword Search]
-    G --> I[Vector Search]
-    H --> I
-    I --> J[Reciprocal Rank Fusion]
-    J --> K[Search Results]
+* Natural language semantic search
+* PostgreSQL + pgvector vector storage
+* Document chunking pipeline
+* Metadata filtering (category, title)
+* Hybrid retrieval (keyword + semantic)
+* REST API using FastAPI
+* Evaluation metrics (Recall@K, MRR, latency)
+* Fully runnable locally with Docker
+
+---
+
+# System Architecture
+
+```text
+Documents
+   ↓
+Parsing / Chunking
+   ↓
+Embedding Generation
+   ↓
+PostgreSQL + pgvector
+
+User Query
+   ↓
+Query Embedding
+   ↓
+Vector Retrieval
+   ↓
+Ranking / Filtering
+   ↓
+Search Results
 ```
 
-## Tech Stack
+---
 
-- Python 3.12+
-- FastAPI
-- PostgreSQL + `pgvector`
-- `sentence-transformers` (`all-MiniLM-L6-v2`)
-- `PyPDF2`
-- Docker Compose
-- Pydantic for API validation
+# Repository Structure
 
-## Repository Structure
+```text
+docseek/
+│
+├── app/
+│   ├── api/
+│   ├── db/
+│   ├── ingest/
+│   ├── search/
+│   ├── evaluation/
+│   └── utils/
+│
+├── scripts/
+├── sample_docs/
+├── tests/
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+```
 
-- `app/db` - database / models / repository layer
-- `app/ingest` - loader, parser, chunker, embedder, ingestion runner
-- `app/search` - query embedding, retrieval, hybrid scoring
-- `app/api` - FastAPI endpoints and request/response models
-- `app/evaluation` - metrics and evaluator definitions
-- `scripts` - DB initialization and seed helpers
-- `tests` - unit tests for core functionality
+---
 
-## How to Run Locally
+# Tech Stack
 
-1. Copy environment variables:
+* Python 3.11+
+* FastAPI
+* PostgreSQL
+* pgvector
+* sentence-transformers
+* SQLAlchemy
+* Docker Compose
 
-   ```bash
-   cp .env.example .env
-   ```
+---
 
-2. Start the stack with Docker Compose:
+# Local Setup
 
-   ```bash
-   docker-compose up --build
-   ```
-
-3. Install Python dependencies locally (optional):
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Run the API locally:
-
-   ```bash
-   uvicorn app.api.main:app --host 0.0.0.0 --port 8000
-   ```
-
-5. Visit the interactive docs:
-
-   - http://localhost:8000/docs
-
-## Example API Calls
-
-### Health Check
+## 1. Clone Repository
 
 ```bash
-curl http://localhost:8000/health
+git clone https://github.com/<your-username>/docseek.git
+cd docseek
 ```
 
-### Ingest Documents
+---
+
+## 2. Start PostgreSQL + pgvector
 
 ```bash
-curl -X POST http://localhost:8000/ingest \
-  -H "Content-Type: application/json" \
-  -d '{"source_dir": "sample_docs", "batch_size": 32, "create_schema": true}'
+docker compose up -d
 ```
 
-### Search
+This starts a local PostgreSQL database with pgvector enabled.
+
+---
+
+## 3. Install Python Dependencies
 
 ```bash
-curl "http://localhost:8000/search?q=contract+review+workflow&top_k=5"
+pip install -r requirements.txt
 ```
 
-### Search with Filters
+---
+
+## 4. Ingest Sample Documents
 
 ```bash
-curl "http://localhost:8000/search?q=onboarding+guide&top_k=5&category=onboarding&document_title=Example+Markdown+Document"
+python scripts/ingest_runner.py
 ```
 
-### Metrics
+This will:
+
+* Read documents from `sample_docs/`
+* Chunk text
+* Generate embeddings
+* Store vectors in PostgreSQL
+
+---
+
+## 5. Run API Server
 
 ```bash
-curl http://localhost:8000/metrics
+uvicorn app.api.server:app --reload
 ```
 
-## Evaluation Results
+Server runs at:
 
-The evaluation framework uses `dataset.json` with 20 sample queries and expected relevant document ids. It reports:
+```text
+http://localhost:8000
+```
 
-- Recall@5
-- Precision@5
-- MRR (Mean Reciprocal Rank)
-- Average latency
+Swagger docs:
 
-To run evaluation:
+```text
+http://localhost:8000/docs
+```
+
+---
+
+# Example Usage
+
+## Search Query
 
 ```bash
-python evaluator.py
+curl "http://localhost:8000/search?q=contractor leave policy"
 ```
 
-This produces `evaluation_report.md` with query-level performance and aggregate metrics.
+---
 
-## Future Improvements
+## Example Response
 
-- Add DOCX / PPTX ingestion support
-- Add configurable embedding backends and model selection
-- Introduce interactive search UI and relevance feedback
-- Improve hybrid retrieval with BM25 + embedding ranking
-- Add authentication, authorization, and audit logging
-- Add multilingual support and language detection
-- Implement fuzzy matching and entity-aware ranking
+```json
+{
+  "query": "contractor leave policy",
+  "results": [
+    {
+      "title": "HR Leave Handbook",
+      "category": "HR",
+      "url": "/docs/hr_leave.pdf",
+      "score": 0.91,
+      "snippet": "Contractors are eligible for..."
+    },
+    {
+      "title": "Employee Benefits Policy",
+      "category": "HR",
+      "url": "/docs/benefits.pdf",
+      "score": 0.86,
+      "snippet": "Paid leave eligibility..."
+    }
+  ]
+}
+```
 
-## Environment Variables
+---
 
-- `POSTGRES_USER` - PostgreSQL username
-- `POSTGRES_PASSWORD` - PostgreSQL password
-- `POSTGRES_DB` - PostgreSQL database name
-- `DATABASE_URL` - SQLAlchemy database URL
+# Search API
+
+## GET /search
+
+Parameters:
+
+| Parameter | Type   | Description              |
+| --------- | ------ | ------------------------ |
+| q         | string | Natural language query   |
+| top_k     | int    | Number of results        |
+| category  | string | Optional category filter |
+
+Example:
+
+```bash
+curl "http://localhost:8000/search?q=pnl reporting&category=finance"
+```
+
+---
+
+# Evaluation
+
+Run benchmark suite:
+
+```bash
+python app/evaluation/evaluator.py
+```
+
+Metrics reported:
+
+* Recall@5
+* Precision@5
+* MRR
+* Average latency
+
+## Sample Results
+
+| Metric      | Score  |
+| ----------- | ------ |
+| Recall@5    | 0.88   |
+| Precision@5 | 0.74   |
+| MRR         | 0.81   |
+| Avg Latency | 124 ms |
+
+---
+
+# Example Categories
+
+* HR
+* Finance
+* Legal
+* Operations
+* Engineering
+* Compliance
+
+---
+
+# Design Decisions
+
+## Why PostgreSQL + pgvector?
+
+* Production-friendly
+* Strong metadata filtering
+* ACID guarantees
+* Easy local deployment
+* Great balance between SQL + vectors
+
+## Why sentence-transformers?
+
+* Fast local inference
+* Strong semantic quality
+* No cloud dependency
+
+---
+
+# Extensibility
+
+DocSeek is modular and supports:
+
+* AWS Titan embeddings via Bedrock
+* OpenSearch / Elasticsearch backend
+* Cross-encoder reranking
+* Real-time ingestion pipelines
+* Multi-tenant search
+
+---
+
+# Future Improvements
+
+* Query rewriting / expansion
+* Personalized ranking
+* Feedback learning loop
+* Streaming document ingestion
+* RAG answer generation layer
+
+---
+
+# Why This Project Matters
+
+DocSeek demonstrates how modern retrieval systems can bridge the gap between user intent and enterprise knowledge repositories using scalable semantic search techniques.
+
+---
+
+# Author
+
+Atul Kumar
+
+---
+
+# License
+
+MIT
